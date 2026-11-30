@@ -40,7 +40,7 @@ GRUESO = Side(style="medium", color=ROJO)
 BORDE = Border(left=FINO, right=FINO, top=FINO, bottom=FINO)
 BORDE_CLAVE = Border(left=GRUESO, right=GRUESO, top=FINO, bottom=FINO)
 
-ANCHO_FOTO = 640  # píxeles en la hoja Informes
+ANCHO_FOTO = 1000  # píxeles en la hoja Informes (la foto guarda su resolución completa)
 
 # (encabezado, clave, ancho, tipo)  tipo: "ha" numérico, "clave" columna destacada
 COLUMNAS = [
