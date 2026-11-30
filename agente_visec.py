@@ -212,7 +212,15 @@ def guardar_archivos_informe(modal, carpeta: Path, renspa: str) -> list[str]:
     guardados = []
     try:
         ruta = carpeta / f"{base}_informe.png"
+        # Si el informe es más alto que la ventana, se achica la vista para que entre entero
+        modal.page.evaluate("""() => {
+            const c = document.querySelector('.modal.show .modal-content');
+            const h = c.getBoundingClientRect().height;
+            if (h > innerHeight - 40) document.documentElement.style.zoom = String((innerHeight - 40) / h);
+        }""")
+        time.sleep(0.6)
         modal.locator(".modal-content").first.screenshot(path=str(ruta))
+        modal.page.evaluate("() => { document.documentElement.style.zoom = '1'; }")
         guardados.append(ruta.name)
     except Exception as e:
         log(f"No se pudo capturar el informe: {e}", "[!]")
@@ -254,6 +262,9 @@ def procesar_renspa(page, renspa: str, carpeta_informes: Path) -> dict:
                              estado_validacion=celdas[4] if len(celdas) > 4 else "")
             resultado.update(parsear_informe(texto))
             resultado["archivos"] = guardar_archivos_informe(modal, carpeta_informes, renspa)
+            foto = carpeta_informes / f"{nombre_seguro(renspa)}_informe.png"
+            if foto.exists():
+                resultado["informe_png"] = str(foto)
             cerrar_informe(page)
             break
         cerrar_informe(page)
@@ -269,7 +280,7 @@ def procesar_renspa(page, renspa: str, carpeta_informes: Path) -> dict:
 
 
 def procesar_cuenta(browser, cuenta: dict, carpeta_dia: Path) -> dict | None:
-    context = browser.new_context(viewport={"width": 1440, "height": 900}, locale="es-AR")
+    context = browser.new_context(viewport={"width": 1440, "height": 1300}, locale="es-AR")
     context.set_default_timeout(45000)
     page = context.new_page()
     page.on("dialog", lambda d: d.dismiss())  # cualquier "¿Está seguro?" se cancela
