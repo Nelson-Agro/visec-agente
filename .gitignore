@@ -1,0 +1,7 @@
+# Credenciales: NUNCA subir
+.env
+# Entorno y resultados locales
+venv/
+salida/
+__pycache__/
+*.pyc
